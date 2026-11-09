@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Guard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans+Flex:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8fafd; --surface:#ffffff; --surface-2:#eef3fb; --search:#e9eef6;
+  --text:#1f1f1f; --muted:#5f6368; --line:#e0e3e8;
+  --blue:#0b57d0; --blue-hover:#0842a0; --blue-tonal:#d3e3fd; --blue-soft:#c2e7ff;
+  --green:#137333; --green-bg:#c4eed0; --red:#b3261e; --red-bg:#f9dedc;
+  --amber:#7a4d00; --amber-bg:#ffe7a8; --grey-bg:#e3e3e3;
+  --g-blue:#4285f4; --g-red:#ea4335; --g-yellow:#fbbc04; --g-green:#34a853;
+  --shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+  --shadow-2:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);
+  --font:'Google Sans Flex','Google Sans','Product Sans',Roboto,Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#131314; --surface:#1e1f20; --surface-2:#282a2c; --search:#282a2c;
+  --text:#e3e3e3; --muted:#9aa0a6; --line:#3c4043;
+  --blue:#a8c7fa; --blue-hover:#d3e3fd; --blue-tonal:#0842a0; --blue-soft:#004a77;
+  --green:#6dd58c; --green-bg:#0f5223; --red:#f2b8b5; --red-bg:#601410;
+  --amber:#ffd970; --amber-bg:#5c4300; --grey-bg:#3c4043;
+  --shadow:0 1px 2px rgba(0,0,0,.6),0 1px 3px 1px rgba(0,0,0,.4);
+  --shadow-2:0 2px 6px rgba(0,0,0,.6),0 4px 12px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;
+  -webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+
+/* ---- ripple (Material) ---- */
+.rip{position:relative;overflow:hidden}
+.rip .r{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);
+  animation:ripple .55s ease-out;pointer-events:none}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+
+/* ---- app bar ---- */
+.appbar{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:var(--bg)}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);
+  transition:background .15s}
+.icon-btn:hover{background:var(--surface-2)}
+.brand{display:flex;align-items:center;gap:10px;width:232px;font-size:22px;color:var(--muted)}
+.brand b{color:var(--text);font-weight:500}
+.logo{width:36px;height:36px}
+.search{flex:1;max-width:720px;height:48px;border-radius:24px;background:var(--search);
+  display:flex;align-items:center;gap:12px;padding:0 16px;transition:background .2s,box-shadow .2s}
+.search:focus-within{background:var(--surface);box-shadow:var(--shadow)}
+.search input{flex:1;border:0;background:none;outline:0;font:inherit;font-size:16px;color:var(--text)}
+.search svg{color:var(--muted)}
+.spacer{flex:1}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--g-green);color:#fff;display:grid;
+  place-items:center;font-weight:500;font-size:14px;margin:0 8px}
+
+/* ---- shell ---- */
+.shell{display:flex;gap:0;padding-right:16px}
+.side{width:256px;flex:none;padding:8px 12px;position:sticky;top:64px;align-self:flex-start;
+  height:calc(100vh - 64px);display:flex;flex-direction:column}
+.new-btn{display:flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 16px;border-radius:16px;
+  background:var(--blue-soft);color:#001d35;font-size:15px;font-weight:500;box-shadow:var(--shadow);
+  transition:box-shadow .2s,transform .15s;margin:8px 0 16px;align-self:flex-start}
+[data-theme="dark"] .new-btn{color:#c2e7ff}
+.new-btn:hover{box-shadow:var(--shadow-2)} .new-btn:active{transform:scale(.97)}
+.nav a{display:flex;align-items:center;gap:14px;height:40px;padding:0 16px;border-radius:20px;color:var(--text);
+  font-size:14px;text-decoration:none;cursor:pointer;transition:background .15s;margin-bottom:2px}
+.nav a:hover{background:var(--surface-2)}
+.nav a.on{background:var(--blue-tonal);font-weight:500}
+[data-theme="light"] .nav a.on{color:#041e49}
+.nav .count{margin-left:auto;font-size:12px;color:var(--muted)}
+.meter{margin-top:auto;padding:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.meter h4{font-weight:500;color:var(--text);font-size:14px;margin-bottom:10px}
+.meter .row{display:flex;justify-content:space-between;padding:4px 0}
+.meter .row b{color:var(--text);font-weight:500}
+.credit{font-size:11px;margin-top:10px;line-height:1.5}
+
+.main{flex:1;min-width:0;background:var(--surface);border-radius:16px;padding:24px 28px 32px;
+  min-height:calc(100vh - 80px);box-shadow:inset 0 0 0 1px var(--line)}
+h1{font-size:28px;font-weight:400;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:14px;margin:6px 0 22px;max-width:640px;line-height:1.5}
+
+/* ---- limit chips (like Drive filter chips) ---- */
+.limits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.limit{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;
+  transition:background .2s}
+.limit:hover{background:var(--surface-2)}
+.limit .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.limit small{display:block;color:var(--muted);font-size:12px}
+.limit strong{font-size:20px;font-weight:500}
+.ic.b{background:#e8f0fe;color:var(--g-blue)} .ic.y{background:#fef7e0;color:#e37400} .ic.g{background:#e6f4ea;color:var(--g-green)}
+[data-theme="dark"] .ic.b{background:#1c2b46} [data-theme="dark"] .ic.y{background:#3a2e0c} [data-theme="dark"] .ic.g{background:#143020}
+
+/* ---- dropzone ---- */
+.drop{border:2px dashed var(--line);border-radius:20px;padding:30px 16px;text-align:center;
+  transition:border-color .2s,background .2s,transform .2s;cursor:pointer}
+.drop:hover{background:var(--surface-2)}
+.drop.over{border-color:var(--blue);background:var(--blue-tonal);transform:scale(1.01)}
+.drop .big{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:var(--blue-tonal);color:var(--blue);
+  display:grid;place-items:center;transition:transform .25s}
+.drop.over .big{transform:translateY(-6px)}
+.drop h3{font-size:16px;font-weight:500} .drop p{color:var(--muted);font-size:13px;margin-top:4px}
+
+.lab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 6px}
+.lab span.t{font-size:13px;color:var(--muted);margin-right:4px}
+.chip{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;color:var(--text);transition:background .15s,box-shadow .15s}
+.chip:hover{background:var(--surface-2)}
+.chip.sel{background:var(--blue-tonal);border-color:transparent;font-weight:500}
+.chip svg{width:18px;height:18px}
+
+/* ---- list ---- */
+.list-head{display:flex;align-items:center;margin:26px 0 6px}
+.list-head h2{font-size:18px;font-weight:500}
+.live{margin-left:12px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--g-green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,168,83,.5)}70%{box-shadow:0 0 0 8px rgba(52,168,83,0)}100%{box-shadow:0 0 0 0 rgba(52,168,83,0)}}
+.cols,.job{display:grid;grid-template-columns:minmax(0,2.4fr) 150px 90px 110px 170px;gap:12px;align-items:center;padding:0 12px}
+.cols{height:40px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.job{min-height:64px;border-bottom:1px solid var(--line);position:relative;transition:background .15s;
+  animation:enter .3s ease-out both}
+@keyframes enter{from{opacity:0;transform:translateY(-8px)}}
+.job:hover{background:var(--surface-2)}
+.job .nm{display:flex;align-items:center;gap:14px;min-width:0}
+.fi{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:#e8f0fe;color:var(--g-blue);flex:none}
+[data-theme="dark"] .fi{background:#1c2b46}
+.job .nm div{min-width:0}
+.job .nm b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job .nm small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job .meta{font-size:13px;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:13px;font-size:12px;font-weight:500;width:max-content}
+.s-queued{background:var(--blue-tonal);color:var(--blue)} .s-running{background:var(--blue-tonal);color:var(--blue)}
+.s-completed{background:var(--green-bg);color:var(--green)} .s-failed{background:var(--red-bg);color:var(--red)}
+.s-timeout,.s-interrupted{background:var(--amber-bg);color:var(--amber)} .s-cancelled{background:var(--grey-bg);color:var(--muted)}
+.spin{width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.acts{display:flex;justify-content:flex-end;gap:4px}
+.btn{height:36px;padding:0 16px;border-radius:18px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+  transition:background .15s,box-shadow .15s,transform .1s}
+.btn:active{transform:scale(.96)}
+.btn.fill{background:var(--blue);color:#fff} [data-theme="dark"] .btn.fill{color:#062e6f}
+.btn.fill:hover{box-shadow:var(--shadow)} 
+.btn.line{border:1px solid var(--line);color:var(--blue)} .btn.line:hover{background:var(--blue-tonal)}
+.btn svg{width:18px;height:18px}
+.bar{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--blue-tonal);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g-blue),var(--g-red),var(--g-yellow),var(--g-green));transition:width .4s}
+.bar.ind i{width:35%!important;animation:ind 1.3s ease-in-out infinite}
+@keyframes ind{0%{margin-left:-35%}100%{margin-left:100%}}
+.msg{grid-column:1/-1;font-size:12px;color:var(--muted);padding:0 0 10px 50px;margin-top:-8px}
+.empty{text-align:center;padding:48px 0;color:var(--muted)}
+.empty svg{width:64px;height:64px;opacity:.5;margin-bottom:8px}
+
+/* ---- snackbar ---- */
+.snack{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#2e3134;color:#f1f3f4;
+  padding:14px 20px;border-radius:8px;box-shadow:var(--shadow-2);font-size:14px;z-index:50;
+  transition:transform .3s cubic-bezier(.2,.9,.3,1.2);max-width:90vw}
+.snack.show{transform:translate(-50%,0)} .snack.err{background:#8c1d18}
+
+@media(max-width:1000px){
+  .side{position:fixed;left:0;top:64px;background:var(--bg);z-index:15;transform:translateX(-100%);transition:transform .25s}
+  .side.open{transform:none;box-shadow:var(--shadow-2)}
+  .brand{width:auto} .shell{padding-left:16px}
+  .cols{display:none}
+  .job{grid-template-columns:1fr auto;padding:10px 12px}
+  .job .hide-sm{display:none}
+  .limits{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <button class="icon-btn rip" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 36 36"><path d="M18 3 5 8v9c0 8 5.6 14.2 13 16 7.4-1.8 13-8 13-16V8L18 3z" fill="#4285f4"/>
+      <path d="M18 3v30c-7.4-1.8-13-8-13-16V8l13-5z" fill="#1a73e8"/><path d="m12 18 4.2 4.2L25 13.6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span><b>Job</b> Guard</span>
+  </div>
+  <label class="search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+    <input id="q" type="search" placeholder="Search jobs" autocomplete="off"></label>
+  <div class="spacer"></div>
+  <button class="icon-btn rip" id="themeBtn" aria-label="Toggle theme" title="Light / dark"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1C12.9 3 12.5 3 12 3z"/></svg></button>
+  <div class="avatar" title="Group 7">G7</div>
+</header>
+
+<div class="shell">
+  <aside class="side" id="side">
+    <button class="new-btn rip" id="newBtn"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>New job</button>
+    <nav class="nav" id="nav">
+      <a class="rip on" data-f="all"><svg viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>All jobs<span class="count" id="c-all">0</span></a>
+      <a class="rip" data-f="active"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.1 5L6.7 18.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.8-1.3-3.6-2.1V8H12z"/></svg>In progress<span class="count" id="c-active">0</span></a>
+      <a class="rip" data-f="completed"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Completed<span class="count" id="c-completed">0</span></a>
+      <a class="rip" data-f="problems"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>Stopped<span class="count" id="c-problems">0</span></a>
+    </nav>
+    <div class="meter">
+      <h4>Protection limits</h4>
+      <div class="row"><span>Max upload</span><b>{{ limits.max_mb }} MB</b></div>
+      <div class="row"><span>Time limit</span><b>{{ limits.timeout }} sec</b></div>
+      <div class="row"><span>At once</span><b>{{ limits.concurrent }} jobs</b></div>
+      <div class="credit">Group 7 · Task 037<br>Habib (018) · Agha Abdullah (028) · Umair Aslam (026)</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <h1>Welcome to Job Guard</h1>
+    <p class="sub">Upload a text file and it is processed on this computer only. Every job has a size limit, a time limit and a fair place in the queue, and unfinished work is cleaned up automatically.</p>
+
+    <section class="limits">
+      <div class="limit"><div class="ic b"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg></div><div><small>Largest file</small><strong>{{ limits.max_mb }} MB</strong></div></div>
+      <div class="limit"><div class="ic y"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42a10 10 0 0 0-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 7.03 3.39zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg></div><div><small>Time per job</small><strong>{{ limits.timeout }} seconds</strong></div></div>
+      <div class="limit"><div class="ic g"><svg viewBox="0 0 24 24"><path d="M4 14h4v-4H4v4zm0 5h4v-4H4v4zM4 9h4V5H4v4zm5 5h12v-4H9v4zm0 5h12v-4H9v4zM9 5v4h12V5H9z"/></svg></div><div><small>Running together</small><strong>{{ limits.concurrent }} jobs</strong></div></div>
+    </section>
+
+    <div class="drop rip" id="drop" tabindex="0" role="button" aria-label="Choose a TXT file">
+      <div class="big"><svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg></div>
+      <h3>Drop a .txt file here or click to choose</h3>
+      <p>Up to {{ limits.max_mb }} MB. Plain text only.</p>
+      <input type="file" id="file" accept=".txt,text/plain" multiple hidden>
+    </div>
+
+    <div class="lab">
+      <span class="t">Try it safely</span>
+      <button class="chip" id="slowChip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Slow job: next upload takes {{ limits.slow_seconds }} s</button>
+      <button class="chip rip" data-demo="small">Add small sample</button>
+      <button class="chip rip" data-demo="slow">Add slow sample</button>
+      <button class="chip rip" data-demo="big">Add oversized sample</button>
+      <button class="chip rip" data-demo="bad">Add wrong file type</button>
+    </div>
+
+    <div class="list-head"><h2 id="listTitle">All jobs</h2><span class="live"><i></i>Live</span></div>
+    <div class="cols"><span>Name</span><span>Status</span><span>Size</span><span>Started</span><span></span></div>
+    <div id="rows"></div>
+    <div class="empty" id="empty"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg><p>No jobs yet. Drop a file above to start one.</p></div>
+  </main>
+</div>
+<div class="snack" id="snack" role="status"></div>
+
+<script>
+const LIMIT_MB = {{ limits.max_mb }}, SLOW_SEC = {{ limits.slow_seconds }};
+const $ = s => document.querySelector(s);
+const rows = $('#rows'), state = {filter:'all', q:'', slow:false, jobs:[], now:0};
+const LABEL = {queued:'Waiting', running:'Processing', completed:'Done', failed:'Failed',
+               timeout:'Timed out', cancelled:'Cancelled', interrupted:'Interrupted'};
+
+/* theme */
+try{const t=localStorage.getItem('jg-theme'); if(t) document.documentElement.dataset.theme=t;}catch(e){}
+$('#themeBtn').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('jg-theme',d.dataset.theme)}catch(e){}};
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+
+/* ripple */
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.rip'); if(!el) return;
+  const b=el.getBoundingClientRect(), d=Math.max(b.width,b.height)*2, s=document.createElement('span');
+  s.className='r'; s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-b.left-d/2}px;top:${e.clientY-b.top-d/2}px`;
+  el.appendChild(s); setTimeout(()=>s.remove(),600);
+});
+
+/* snackbar */
+let st; function toast(m,err){const s=$('#snack');s.textContent=m;s.className='snack show'+(err?' err':'');
+  clearTimeout(st);st=setTimeout(()=>s.className='snack',4200);}
+
+/* upload */
+async function send(file){
+  if(!file.name.toLowerCase().endsWith('.txt')) {toast('Only .txt files are accepted.',1); return;}
+  if(file.size>LIMIT_MB*1024*1024){toast(`${file.name} is larger than the ${LIMIT_MB} MB limit.`,1); return;}
+  const fd=new FormData(); fd.append('file',file); fd.append('slow',state.slow?'1':'0');
+  try{
+    const r=await fetch('/upload',{method:'POST',body:fd}); const j=await r.json();
+    if(!r.ok) toast(j.error||'Upload failed.',1); else {toast(`${file.name} added to the queue.`); poll();}
+  }catch(e){toast('Cannot reach the server.',1);}
+}
+const drop=$('#drop'), input=$('#file');
+drop.onclick=()=>input.click(); $('#newBtn').onclick=()=>input.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();}};
+input.onchange=()=>{[...input.files].forEach(send); input.value='';};
+['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>[...e.dataTransfer.files].forEach(send));
+
+/* safe demo files */
+const slowChip=$('#slowChip');
+slowChip.onclick=()=>{state.slow=!state.slow;slowChip.classList.toggle('sel',state.slow);slowChip.setAttribute('aria-pressed',state.slow)};
+document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.demo, text='The quick brown fox jumps over the lazy dog.\n'.repeat(40);
+  if(k==='small') send(new File([text],'sample.txt',{type:'text/plain'}));
+  if(k==='slow'){const keep=state.slow;state.slow=true;send(new File([text],'slow-sample.txt',{type:'text/plain'}));state.slow=keep;}
+  if(k==='big'){ // bypass the browser check on purpose so the SERVER limit is shown
+    const f=new File(['a'.repeat((LIMIT_MB+1)*1024*1024)],'oversized.txt',{type:'text/plain'});
+    const fd=new FormData();fd.append('file',f);
+    fetch('/upload',{method:'POST',body:fd}).then(r=>r.json()).then(j=>toast(j.error||'Accepted?',1)).catch(()=>toast('File is larger than the '+LIMIT_MB+' MB limit.',1));}
+  if(k==='bad'){const fd=new FormData();fd.append('file',new File(['x'],'notes.pdf'));
+    fetch('/upload',{method:'POST',body:fd}).then(r=>r.json()).then(j=>toast(j.error,1));}
+});
+
+/* actions */
+async function act(method,url,okMsg){
+  const r=await fetch(url,{method}); const j=await r.json().catch(()=>({}));
+  if(!r.ok) toast(j.error||'Something went wrong.',1); else {toast(okMsg); poll();}
+}
+rows.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]'); if(!b) return; const id=b.closest('.job').dataset.id;
+  if(b.dataset.a==='cancel') act('POST','/cancel/'+id,'Cancelling job…');
+  if(b.dataset.a==='delete') act('DELETE','/jobs/'+id,'Job deleted.');
+});
+
+/* render */
+const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+function ago(t){const s=Math.max(0,state.now-t);if(s<10)return'Just now';if(s<60)return Math.floor(s)+' sec ago';
+  if(s<3600)return Math.floor(s/60)+' min ago';return new Date(t*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={dl:'<svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'};
+function visible(j){
+  const f=state.filter, act=['queued','running'].includes(j.status);
+  if(f==='active'&&!act)return false; if(f==='completed'&&j.status!=='completed')return false;
+  if(f==='problems'&&(act||j.status==='completed'))return false;
+  return !state.q||j.name.toLowerCase().includes(state.q);
+}
+function rowHTML(j){
+  const act=['queued','running'].includes(j.status), pct=Math.round(j.progress*100);
+  const chip=`<span class="status s-${j.status}">${j.status==='running'?'<i class="spin"></i>':''}${LABEL[j.status]}${j.status==='running'&&pct?' '+pct+'%':''}</span>`;
+  let buttons='';
+  if(j.status==='completed') buttons+=`<a class="btn fill rip" href="/download/${j.id}">${ICON.dl}Download</a><button class="icon-btn rip" data-a="delete" title="Delete">${ICON.del}</button>`;
+  else if(act) buttons+=`<button class="btn line rip" data-a="cancel">${ICON.x}Cancel</button>`;
+  else buttons+=`<button class="icon-btn rip" data-a="delete" title="Remove from list">${ICON.del}</button>`;
+  const bar=j.status==='running'?`<div class="bar ${pct<2?'ind':''}"><i style="width:${pct}%"></i></div>`:'';
+  return `<div class="nm"><div class="fi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div>
+    <div><b>${esc(j.name)}</b><small>${j.id}</small></div></div>
+    <div>${chip}</div><div class="meta hide-sm">${fmtSize(j.size)}</div><div class="meta hide-sm">${ago(j.created)}</div>
+    <div class="acts">${buttons}</div><div class="msg">${esc(j.message)}</div>${bar}`;
+}
+function render(){
+  const list=state.jobs.filter(visible), seen=new Set();
+  list.forEach((j,i)=>{
+    seen.add(j.id); let el=rows.querySelector(`[data-id="${j.id}"]`);
+    const html=rowHTML(j);
+    if(!el){el=document.createElement('div');el.className='job';el.dataset.id=j.id;el.innerHTML=html;el._h=html;}
+    else if(el._h!==html){el.innerHTML=html;el._h=html;}
+    if(rows.children[i]!==el) rows.insertBefore(el,rows.children[i]||null);
+  });
+  [...rows.children].forEach(el=>{if(!seen.has(el.dataset.id))el.remove();});
+  $('#empty').style.display=list.length?'none':'block';
+}
+async function poll(){
+  try{
+    const r=await fetch('/jobs'); const d=await r.json();
+    state.jobs=d.jobs; state.now=d.now;
+    const s=d.stats; $('#c-all').textContent=d.jobs.length; $('#c-active').textContent=s.running+s.queued;
+    $('#c-completed').textContent=s.completed; $('#c-problems').textContent=s.problems;
+    render();
+  }catch(e){}
+}
+$('#nav').addEventListener('click',e=>{
+  const a=e.target.closest('a'); if(!a)return;
+  document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x===a));
+  state.filter=a.dataset.f;
+  $('#listTitle').textContent=a.childNodes[1].textContent; render(); $('#side').classList.remove('open');
+});
+$('#q').oninput=e=>{state.q=e.target.value.trim().toLowerCase();render();};
+poll(); setInterval(poll,1000);
+</script>
+</body>
+</html>
