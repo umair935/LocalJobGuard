@@ -3,6 +3,7 @@
 [![Tests](https://github.com/umair935/LocalJobGuard/actions/workflows/tests.yml/badge.svg)](https://github.com/umair935/LocalJobGuard/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-000000?style=flat&logo=flask&logoColor=white)
+
 **Information Security PBL - Task 037: Local Job Guard with Partial Work Cleanup**
 Availability and denial-of-service defence | Technical CLO emphasis: 2, 3
 
